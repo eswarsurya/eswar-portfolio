@@ -276,9 +276,89 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .portrait .face{clip-path:none}
   .packet{display:none}
 }
+
+/* ===== motion layer ===== */
+.progress{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:100%;z-index:70;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--l1),var(--l2),var(--l3),var(--l4));pointer-events:none}
+.hero{position:relative;overflow:hidden}
+.hero > .wrap{position:relative;z-index:1}
+#net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 30% 45%,var(--ground) 30%,transparent 75%)}
+
+/* intro */
+.intro-screen{position:fixed;inset:0;z-index:200;background:var(--ink);display:grid;place-items:center;transition:clip-path .9s cubic-bezier(.7,0,.2,1);clip-path:inset(0 0 0 0)}
+.intro-screen.go{clip-path:inset(0 0 100% 0)}
+.intro-screen .bars{display:grid;gap:8px;width:120px}
+.intro-screen .bars i{display:block;height:14px;border-radius:5px;transform:translateX(-140%);opacity:0;animation:barIn .5s cubic-bezier(.2,.8,.2,1) forwards}
+.intro-screen .bars i:nth-child(1){background:var(--l4);animation-delay:.36s}
+.intro-screen .bars i:nth-child(2){background:var(--l3);animation-delay:.24s}
+.intro-screen .bars i:nth-child(3){background:var(--l2);animation-delay:.12s}
+.intro-screen .bars i:nth-child(4){background:var(--l1);animation-delay:0s}
+.intro-screen p{margin-top:18px;color:var(--ground);font:700 1rem var(--display);letter-spacing:.02em;opacity:0;animation:fadeIn .4s .5s forwards;text-align:center}
+@keyframes barIn{to{transform:none;opacity:1}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* cursor */
+.cursor{position:fixed;left:0;top:0;z-index:150;pointer-events:none;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:width .25s,height .25s,margin .25s,background .25s,border-color .25s,opacity .25s;opacity:0}
+.cursor span{font:700 .72rem var(--text);color:var(--ground);opacity:0;transition:opacity .2s}
+.cursor.on{opacity:1}
+.cursor.link{width:54px;height:54px;margin:-27px 0 0 -27px;background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
+.cursor.label{width:78px;height:78px;margin:-39px 0 0 -39px;background:var(--ink);border-color:var(--ink)}
+.cursor.label span{opacity:1}
+.cursor-dot{position:fixed;left:0;top:0;z-index:151;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);pointer-events:none;opacity:0}
+.cursor-dot.on{opacity:1}
+@media (hover:none),(pointer:coarse){.cursor,.cursor-dot{display:none}}
+
+/* scroll-lit statement */
+.statement{padding-block:clamp(80px,12vw,160px)}
+.statement p{font:800 clamp(1.9rem,4.8vw,3.8rem)/1.12 var(--display);letter-spacing:-.03em;max-width:22ch;text-wrap:balance}
+.statement .w{opacity:.14;transition:opacity .25s,color .25s}
+.statement .w.lit{opacity:1}
+.statement .w.hl.lit{color:var(--teal2)}
+:root:not([data-theme="dark"]) .statement .w.hl.lit{color:var(--teal)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .statement .w.hl.lit{color:var(--teal2)}}
+
+/* marquee */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding-block:18px;background:var(--ground);-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee .track{display:flex;gap:44px;width:max-content;animation:marq 38s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+.marquee span{font:700 clamp(1.1rem,2.2vw,1.6rem) var(--display);color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:14px;letter-spacing:-.01em}
+.marquee span i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* heading split reveal */
+.split .ch{display:inline-block;transform:translateY(0);opacity:1}
+.split.pre .ch{transform:translateY(.6em);opacity:0}
+.split.in .ch{transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;transition-delay:calc(var(--i) * 22ms);transform:none;opacity:1}
+.split .wd{display:inline-block;white-space:nowrap}
+
+/* card reveal, spotlight and tilt */
+.case.pre{clip-path:inset(0 0 100% 0 round 22px)}
+.case.in{clip-path:inset(0 0 0 0 round 22px);transition:clip-path 1s cubic-bezier(.7,0,.2,1),transform .35s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.case{--mx:50%;--my:50%;transform-style:preserve-3d}
+.case::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--c) 16%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.case:hover::after{opacity:1}
+.mini{position:relative;overflow:hidden;--mx:50%;--my:50%}
+.mini::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px circle at var(--mx) var(--my),color-mix(in srgb,var(--teal2) 14%,transparent),transparent 60%);opacity:0;transition:opacity .3s}
+.mini:hover::after{opacity:1}
+.mini:hover{border-color:color-mix(in srgb,var(--teal2) 45%,var(--line))}
+.sk li{transition:transform .2s,border-color .2s,color .2s}
+.sk li:hover{transform:translateY(-2px);border-color:var(--c);color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){
+  .intro-screen{display:none}
+  #net{display:none}
+  .marquee .track{animation:none;flex-wrap:wrap;width:auto}
+  .statement .w{opacity:1}
+  .split.pre .ch{transform:none;opacity:1}
+  .case.pre{clip-path:none}
+  .cursor,.cursor-dot{display:none}
+}
 </style>
 </head>
 <body data-view="all">
+<div class="intro-screen" id="intro" aria-hidden="true"><div><div class="bars"><i></i><i></i><i></i><i></i></div><p>Eswar Surya</p></div></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span>Open</span></div><div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <div class="wrap nav">
@@ -294,6 +374,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 <main id="main">
 <section class="hero" aria-labelledby="hero-title">
+  <canvas id="net" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <p class="name">Eswar Surya Danaboina · Dublin</p>
@@ -343,11 +424,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+<section class="statement" aria-label="What I do">
+  <div class="wrap"><p id="statement">A service only stays up when every layer under it does. I've kept watch on the <span class="hl">data centre floor</span>, traced faults through the <span class="hl">network</span>, run <span class="hl">Linux and Kubernetes</span> on call, and built the <span class="hl">pipelines</span> that ship the code.</p></div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="track">
+<span style="--c:var(--l3)"><i></i>Linux</span><span style="--c:var(--l1)"><i></i>AWS</span><span style="--c:var(--l3)"><i></i>Kubernetes</span><span style="--c:var(--l3)"><i></i>Docker</span><span style="--c:var(--l4)"><i></i>Terraform</span><span style="--c:var(--l4)"><i></i>Ansible</span><span style="--c:var(--l4)"><i></i>Jenkins</span><span style="--c:var(--l4)"><i></i>GitHub Actions</span><span style="--c:var(--l2)"><i></i>Prometheus</span><span style="--c:var(--l2)"><i></i>Grafana</span><span style="--c:var(--l2)"><i></i>TCP/IP</span><span style="--c:var(--l2)"><i></i>BGP · OSPF</span><span style="--c:var(--l2)"><i></i>tcpdump</span><span style="--c:var(--l3)"><i></i>Python</span><span style="--c:var(--l3)"><i></i>Bash</span><span style="--c:var(--l3)"><i></i>Go</span><span style="--c:var(--l1)"><i></i>Ticketing</span><span style="--c:var(--l1)"><i></i>RMA</span><span style="--c:var(--l1)"><i></i>24x7 shifts</span><span style="--c:var(--l1)"><i></i>Access control</span><span style="--c:var(--l3)"><i></i>Linux</span><span style="--c:var(--l1)"><i></i>AWS</span><span style="--c:var(--l3)"><i></i>Kubernetes</span><span style="--c:var(--l3)"><i></i>Docker</span><span style="--c:var(--l4)"><i></i>Terraform</span><span style="--c:var(--l4)"><i></i>Ansible</span><span style="--c:var(--l4)"><i></i>Jenkins</span><span style="--c:var(--l4)"><i></i>GitHub Actions</span><span style="--c:var(--l2)"><i></i>Prometheus</span><span style="--c:var(--l2)"><i></i>Grafana</span><span style="--c:var(--l2)"><i></i>TCP/IP</span><span style="--c:var(--l2)"><i></i>BGP · OSPF</span><span style="--c:var(--l2)"><i></i>tcpdump</span><span style="--c:var(--l3)"><i></i>Python</span><span style="--c:var(--l3)"><i></i>Bash</span><span style="--c:var(--l3)"><i></i>Go</span><span style="--c:var(--l1)"><i></i>Ticketing</span><span style="--c:var(--l1)"><i></i>RMA</span><span style="--c:var(--l1)"><i></i>24x7 shifts</span><span style="--c:var(--l1)"><i></i>Access control</span></div></div>
 <section class="section stack-sec" id="stack" aria-labelledby="stack-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="stack-title">Four layers, one system.</h2>
-      <p class="lede">A service only stays up when every layer underneath it does. I've worked on each one, from the floor where the racks sit to the pipeline that ships the code.</p>
+      <h2 id="stack-title" class="split">Four layers, one system.</h2>
+      <p class="lede">Scroll through each layer to see what I've done there, from the floor where the racks sit to the pipeline that ships the code.</p>
     </div>
     <div class="stack-grid">
       <div class="stack-stick">
@@ -414,7 +500,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section class="section" id="experience" aria-labelledby="exp-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="exp-title">Where I've worked.</h2>
+      <h2 id="exp-title" class="split">Where I've worked.</h2>
       <p class="lede">Operations on a live data centre floor in Dublin, and before that three years of building and running delivery systems for client teams.</p>
     </div>
     <div class="timeline" id="timeline">
@@ -468,7 +554,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   <div class="wrap">
     <div class="head">
       <div>
-        <h2 id="work-title">Built, broken, fixed.</h2>
+        <h2 id="work-title" class="split">Built, broken, fixed.</h2>
         <div class="view" role="group" aria-label="Choose which work to show first">
           <button type="button" data-view="all" aria-pressed="true">Everything</button>
           <button type="button" data-view="dc" aria-pressed="false">Data centre &amp; network</button>
@@ -479,7 +565,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     </div>
 
     <div class="featured" style="display:flex;flex-direction:column">
-      <article class="case" data-t="dc" style="--c:var(--l2)">
+      <article class="case" data-cursor="Open" data-t="dc" style="--c:var(--l2)">
         <div>
           <p class="k">Linux internals · networking</p>
           <h3>Linux &amp; Network Troubleshooting Lab</h3>
@@ -488,7 +574,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>I troubleshoot from evidence, layer by layer, with the same tools a NOC or ops engineer reaches for at 3am.</p><div class="tags"><span class="tag">strace · lsof</span><span class="tag">tcpdump · tshark</span><span class="tag">tc netem</span></div></div>
       </article>
-      <article class="case" data-t="dc" style="--c:var(--l1)">
+      <article class="case" data-cursor="Open" data-t="dc" style="--c:var(--l1)">
         <div>
           <p class="k">On-premise · hybrid cloud</p>
           <h3>Hybrid On-Premise Data Centre Lab</h3>
@@ -497,7 +583,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>How on-premise and cloud fit together: replication, VPN tunnels, load balancing and the monitoring that watches them.</p><div class="tags"><span class="tag">MySQL</span><span class="tag">WireGuard</span><span class="tag">AWS VPN</span><span class="tag">ELK</span></div></div>
       </article>
-      <article class="case" data-t="both" style="--c:var(--l4)">
+      <article class="case" data-cursor="Open" data-t="both" style="--c:var(--l4)">
         <div>
           <p class="k">AI-assisted operations</p>
           <h3>AIOps Triage Agent</h3>
@@ -506,7 +592,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>Using AI to speed up alert triage without handing it the keys: read-only access, RBAC and a human approval gate.</p><div class="tags"><span class="tag">Claude API</span><span class="tag">Kubernetes</span><span class="tag">RBAC</span></div></div>
       </article>
-      <article class="case" data-t="devops" style="--c:var(--l3)">
+      <article class="case" data-cursor="Open" data-t="devops" style="--c:var(--l3)">
         <div>
           <p class="k">CI/CD</p>
           <h3>Jenkins Pipeline with Automatic Rollback</h3>
@@ -515,7 +601,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>The same idea as my Blockstars work, rebuilt in public: fast releases that are safe to undo.</p><div class="tags"><span class="tag">Jenkins JCasC</span><span class="tag">Docker</span><span class="tag">Rollback</span></div></div>
       </article>
-      <article class="case" data-t="devops" style="--c:var(--l3)">
+      <article class="case" data-cursor="Open" data-t="devops" style="--c:var(--l3)">
         <div>
           <p class="k">Distributed systems · SRE</p>
           <h3>Go Replicated Key-Value Store</h3>
@@ -524,7 +610,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>Reliability as practice: SLOs, error budgets, load tests, a game day and a blameless write-up.</p><div class="tags"><span class="tag">Go</span><span class="tag">SLO</span><span class="tag">k6</span></div></div>
       </article>
-      <article class="case" data-t="both" style="--c:var(--l2)">
+      <article class="case" data-cursor="Open" data-t="both" style="--c:var(--l2)">
         <div>
           <p class="k">Observability · live data</p>
           <h3>Rail Pulse: Irish Rail Monitor</h3>
@@ -558,7 +644,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section class="section stack-sec" id="skills" aria-labelledby="skills-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="skills-title">Tools I actually use.</h2>
+      <h2 id="skills-title" class="split">Tools I actually use.</h2>
       <p class="lede">Grouped by what the job needs. Things I've only practised in labs are marked as labs, never as production.</p>
     </div>
     <div class="skills">
@@ -575,7 +661,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section class="section" id="learning" aria-labelledby="learn-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="learn-title">Still levelling up.</h2>
+      <h2 id="learn-title" class="split">Still levelling up.</h2>
       <p class="lede">What I'm working on now, and what I've finished. Courses are listed as courses, not certifications.</p>
     </div>
     <div class="learn-grid">
@@ -605,7 +691,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 <section class="section contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap contact-grid">
     <div>
-      <h2 id="contact-title">Let's talk.</h2>
+      <h2 id="contact-title" class="split">Let's talk.</h2>
       <p class="lede" style="margin-top:18px">I'm looking for full-time roles in Ireland in data centre and NOC operations, DevOps, site reliability and cloud. The quickest way to reach me is email.</p>
       <p style="margin-top:14px"><button class="copy" type="button" id="copy" data-email="eswardanaboina@gmail.com">eswardanaboina@gmail.com</button> <span id="copied" aria-live="polite" style="opacity:.75;margin-left:8px"></span></p>
     </div>
@@ -712,6 +798,115 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     if (navigator.clipboard) navigator.clipboard.writeText(copy.dataset.email).then(done, () => { getSelection().selectAllChildren(copy); });
     else getSelection().selectAllChildren(copy);
   });
+  // ===== motion layer =====
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  // intro screen, once per visit
+  const intro = document.getElementById('intro');
+  let seen = false; try { seen = sessionStorage.getItem('es-intro') === '1'; sessionStorage.setItem('es-intro','1'); } catch(e){}
+  if (reduce || seen) intro.remove();
+  else { setTimeout(() => intro.classList.add('go'), 1050); setTimeout(() => intro.remove(), 2100); }
+
+  // scroll progress
+  const prog = document.getElementById('progress');
+  const onProg = () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; };
+  addEventListener('scroll', onProg, { passive: true }); onProg();
+
+  // live network in the hero: nodes, links and packets travelling between them
+  const cv = document.getElementById('net');
+  if (cv && !reduce) {
+    const ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, nodes = [], packets = [], pal = {}, mouse = { x: -999, y: -999 }, run = true;
+    const readPal = () => { const cs = getComputedStyle(root); pal = { line: cs.getPropertyValue('--ink3').trim(), c: ['--l1','--l2','--l3','--l4'].map(v => cs.getPropertyValue(v).trim()) }; };
+    const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      const n = Math.round(Math.min(70, Math.max(22, W * H / 16000)));
+      nodes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .18, vy: (Math.random() - .5) * .18, c: Math.floor(Math.random() * 4) })); packets = []; };
+    readPal(); size(); addEventListener('resize', size);
+    new MutationObserver(readPal).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', readPal);
+    new IntersectionObserver(e => run = e[0].isIntersecting).observe(cv);
+    document.querySelector('.hero').addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    document.querySelector('.hero').addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+    const LINK = 130;
+    const frame = () => {
+      if (run) {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of nodes) {
+          const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+          if (d < 140 && d > 0) { p.vx += dx / d * .03; p.vy += dy / d * .03; }
+          p.vx *= .985; p.vy *= .985; p.vx += (Math.random() - .5) * .01; p.vy += (Math.random() - .5) * .01;
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > W) p.vx *= -1; if (p.y < 0 || p.y > H) p.vy *= -1;
+          p.x = Math.max(0, Math.min(W, p.x)); p.y = Math.max(0, Math.min(H, p.y));
+        }
+        ctx.lineWidth = 1;
+        for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < LINK) { ctx.globalAlpha = (1 - d / LINK) * .28; ctx.strokeStyle = pal.line; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+            if (packets.length < 26 && Math.random() < .0009) packets.push({ a, b, t: 0, c: a.c }); }
+        }
+        for (const p of nodes) { ctx.globalAlpha = .55; ctx.fillStyle = pal.c[p.c]; ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 7); ctx.fill(); }
+        packets = packets.filter(k => k.t <= 1 && Math.hypot(k.a.x - k.b.x, k.a.y - k.b.y) < LINK * 1.2);
+        for (const k of packets) { k.t += .012; const x = k.a.x + (k.b.x - k.a.x) * k.t, y = k.a.y + (k.b.y - k.a.y) * k.t;
+          ctx.globalAlpha = .95; ctx.fillStyle = pal.c[k.c]; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill();
+          ctx.globalAlpha = .18; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); }
+        ctx.globalAlpha = 1;
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // custom cursor and magnetic buttons (mouse only)
+  if (fine && !reduce) {
+    const c = document.getElementById('cursor'), dot = document.getElementById('cursor-dot'), lab = c.querySelector('span');
+    let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; c.classList.add('on'); dot.classList.add('on'); dot.style.transform = `translate(${x}px,${y}px)`; }, { passive: true });
+    document.addEventListener('pointerleave', () => { c.classList.remove('on'); dot.classList.remove('on'); });
+    (function loop(){ cx += (x - cx) * .18; cy += (y - cy) * .18; c.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+    document.addEventListener('pointerover', e => {
+      const lb = e.target.closest('[data-cursor]'), ln = e.target.closest('a,button,summary,.view button');
+      c.classList.toggle('label', !!lb && !ln); c.classList.toggle('link', !!ln);
+      if (lb) lab.textContent = lb.dataset.cursor;
+    });
+    document.querySelectorAll('.btn,.icon-btn,.links a').forEach(el => {
+      el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+    });
+  }
+
+  // spotlight + gentle tilt on project cards
+  document.querySelectorAll('.case,.mini').forEach(el => {
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--mx', px * 100 + '%'); el.style.setProperty('--my', py * 100 + '%');
+      if (fine && !reduce && el.classList.contains('case')) el.style.transform = `perspective(1100px) rotateX(${(.5 - py) * 3}deg) rotateY(${(px - .5) * 4}deg) translateY(-4px)`; });
+    el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+  });
+
+  // statement lights up word by word as you scroll
+  const st = document.getElementById('statement');
+  const wrapWords = (node, hl) => { [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) f.appendChild(document.createTextNode(w)); else { const sp = document.createElement('span'); sp.className = 'w' + (hl ? ' hl' : ''); sp.textContent = w; f.appendChild(sp); } }); n.replaceWith(f); }
+    else if (n.nodeType === 1) { const isHl = n.classList.contains('hl'); wrapWords(n, isHl); if (isHl) n.replaceWith(...n.childNodes); } }); };
+  wrapWords(st, false);
+  const words = [...st.querySelectorAll('.w')];
+  const lite = () => { const r = st.getBoundingClientRect(), vh = innerHeight; const p = Math.max(0, Math.min(1, (vh * .82 - r.top) / (r.height + vh * .35))); const n = Math.round(p * words.length); words.forEach((w, i) => w.classList.toggle('lit', i < n)); };
+  if (!reduce) { addEventListener('scroll', lite, { passive: true }); lite(); } else words.forEach(w => w.classList.add('lit'));
+
+  // heading letters and project cards reveal when they arrive (only those below the fold at load)
+  document.querySelectorAll('.split').forEach(h => {
+    let i = 0; const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(w => { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(document.createTextNode(w)); return; } const wd = document.createElement('span'); wd.className = 'wd'; [...w].forEach(ch => { const s = document.createElement('span'); s.className = 'ch'; s.style.setProperty('--i', i++); s.textContent = ch; wd.appendChild(s); }); f.appendChild(wd); }); n.replaceWith(f); }
+      else if (n.nodeType === 1) walk(n); });
+    h.setAttribute('aria-label', h.textContent); walk(h); [...h.children].forEach(c => c.setAttribute('aria-hidden','true'));
+  });
+  const below = el => el.getBoundingClientRect().top > innerHeight * .92;
+  const revealEls = [...document.querySelectorAll('.split,.case')].filter(below);
+  if (!reduce) {
+    revealEls.forEach(el => el.classList.add('pre'));
+    const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); en.target.classList.remove('pre'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    revealEls.forEach(el => ro.observe(el));
+  }
+
 })();
 </script>
 </body>

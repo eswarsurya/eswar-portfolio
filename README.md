@@ -2,7 +2,7 @@
 
 Source of my portfolio site: [GitHub Pages](https://eswarsurya.github.io/eswar-portfolio/).
 
-The site is a single static page (`index.html`, no build step) published from `main`. A separate Vercel copy is available at [eswarsuryadanaboina.vercel.app](https://eswarsuryadanaboina.vercel.app/). The Vercel copy was deployed separately and does not automatically sync with this repository; GitHub Pages is the source connected to this repository.
+The site is a single static page (`index.html`, no build step) published from `main`. The main address, [eswarsuryadanaboina.vercel.app](https://eswarsuryadanaboina.vercel.app/), is a Vercel project whose only file is a `vercel.json` that proxies every path to the GitHub Pages site, so a push to `main` updates both addresses.
 
 - **Who:** Eswar Surya Danaboina, Dublin, Ireland. On site at an AWS data centre (ICTS UK & Ireland) today; almost four years in DevOps before that (2021–2024, including a 10-month internship). Targets data centre and NOC operations, DevOps, site reliability and cloud roles.
 - **Projects:** the site links to [devops-portfolio](https://github.com/eswarsurya/devops-portfolio), which contains individual project directories and CI workflows, and to [human-vitals-anomaly-api](https://github.com/eswarsurya/human-vitals-anomaly-api).

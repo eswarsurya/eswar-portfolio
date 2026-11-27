@@ -15,7 +15,7 @@
 :root{
   --ground:#f2f4f1; --raise:#ffffff; --sunk:#e6ebe7; --ink:#0f1a17; --ink2:#43524d; --ink3:#5c6a65;
   --line:#d5ddd8; --accent:#c9811f; --accent-ink:#7a4a08; --teal:#0e5e5a; --teal2:#14807a; --on-teal:#eef7f5; --on-teal2:#b9d9d4;
-  --l1:#c9811f; --l2:#14807a; --l3:#3d6fa8; --l4:#b5523b;
+  --l1:#c9811f; --l2:#14807a; --l3:#3d6fa8; --l4:#b5523b; --ok:#1f8a5b; --bad:#c2412d;
   --shadow:0 1px 0 rgba(15,26,23,.06),0 12px 30px -18px rgba(15,26,23,.35);
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --text:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -25,12 +25,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --ground:#0c1412; --raise:#131e1b; --sunk:#0f1916; --ink:#e8efeb; --ink2:#b4c2bd; --ink3:#8a9a94;
   --line:#24332f; --accent:#f0b04a; --accent-ink:#f6c977; --teal:#0b3d3a; --teal2:#3fb8a8; --on-teal:#e8f5f2; --on-teal2:#9fcfc7;
-  --l1:#f0b04a; --l2:#3fb8a8; --l3:#6b9fdc; --l4:#e07a5f;
+  --l1:#f0b04a; --l2:#3fb8a8; --l3:#6b9fdc; --l4:#e07a5f; --ok:#4cc38a; --bad:#f07a62;
   --shadow:0 1px 0 rgba(0,0,0,.4),0 14px 34px -18px rgba(0,0,0,.8); color-scheme:dark}}
 :root[data-theme="dark"]{
   --ground:#0c1412; --raise:#131e1b; --sunk:#0f1916; --ink:#e8efeb; --ink2:#b4c2bd; --ink3:#8a9a94;
   --line:#24332f; --accent:#f0b04a; --accent-ink:#f6c977; --teal:#0b3d3a; --teal2:#3fb8a8; --on-teal:#e8f5f2; --on-teal2:#9fcfc7;
-  --l1:#f0b04a; --l2:#3fb8a8; --l3:#6b9fdc; --l4:#e07a5f;
+  --l1:#f0b04a; --l2:#3fb8a8; --l3:#6b9fdc; --l4:#e07a5f; --ok:#4cc38a; --bad:#f07a62;
   --shadow:0 1px 0 rgba(0,0,0,.4),0 14px 34px -18px rgba(0,0,0,.8); color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -297,14 +297,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @keyframes barIn{to{transform:none;opacity:1}}
 @keyframes fadeIn{to{opacity:1}}
 
-/* cursor */
-.cursor{position:fixed;left:0;top:0;z-index:150;pointer-events:none;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;transition:width .25s,height .25s,margin .25s,background .25s,border-color .25s,opacity .25s;opacity:0}
-.cursor span{font:700 .72rem var(--text);color:var(--ground);opacity:0;transition:opacity .2s}
+/* cursor: a small dot with a trailing ring */
+.cursor{position:fixed;left:0;top:0;z-index:150;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);transition:width .22s,height .22s,margin .22s,border-color .22s,background .22s,opacity .22s;opacity:0}
 .cursor.on{opacity:1}
-.cursor.link{width:54px;height:54px;margin:-27px 0 0 -27px;background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
-.cursor.label{width:78px;height:78px;margin:-39px 0 0 -39px;background:var(--ink);border-color:var(--ink)}
-.cursor.label span{opacity:1}
-.cursor-dot{position:fixed;left:0;top:0;z-index:151;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);pointer-events:none;opacity:0}
+.cursor.link{width:46px;height:46px;margin:-23px 0 0 -23px;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.cursor.text{width:4px;height:26px;margin:-13px 0 0 -2px;border-radius:2px;border-color:transparent;background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.cursor.down{width:22px;height:22px;margin:-11px 0 0 -11px}
+.cursor-dot{position:fixed;left:0;top:0;z-index:151;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--accent);pointer-events:none;opacity:0;transition:opacity .2s}
 .cursor-dot.on{opacity:1}
 @media (hover:none),(pointer:coarse){.cursor,.cursor-dot{display:none}}
 
@@ -353,18 +352,100 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .case.pre{clip-path:none}
   .cursor,.cursor-dot{display:none}
 }
+
+/* ===== v3: incident simulator ===== */
+.sim{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px}
+.svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.svc{appearance:none;text-align:left;font:inherit;color:var(--ink);background:var(--raise);border:1.5px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:grid;gap:10px;transition:border-color .3s,transform .25s,background .3s;position:relative;overflow:hidden}
+.svc:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.svc[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--raise))}
+.svc .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.svc b{font:700 1rem var(--display)}
+.svc .st{display:inline-flex;align-items:center;gap:6px;font:600 .78rem var(--text);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:color-mix(in srgb,var(--ok) 70%,var(--ink))}
+.svc .st i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.svc.down .st{background:color-mix(in srgb,var(--bad) 16%,transparent);color:color-mix(in srgb,var(--bad) 70%,var(--ink))}
+.svc.down .st i{background:var(--bad);animation:pulse 1s ease-in-out infinite}
+.svc.fixing .st{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink)}
+.svc.fixing .st i{background:var(--accent)}
+@keyframes pulse{50%{opacity:.25}}
+.svc svg{width:100%;height:38px;display:block}
+.svc svg path{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}
+.svc.down svg path{stroke:var(--bad)}
+.svc .fault{font-size:.84rem;color:var(--ink3)}
+.sim-hint{grid-column:1/-1;font-size:.88rem;color:var(--ink3)}
+.console{background:#0b1210;color:#d6e4df;border-radius:20px;padding:20px;min-height:420px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);font:400 .9rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:hidden}
+.console .bar{display:flex;align-items:center;gap:8px;color:#8ea39c;font-size:.8rem}
+.console .bar i{width:10px;height:10px;border-radius:50%;background:#2c3b37}
+.console .bar span{margin-left:auto}
+.alert{display:none;border-radius:12px;padding:10px 14px;background:rgba(224,122,95,.14);color:#f3b4a3;border:1px solid rgba(224,122,95,.4)}
+.alert.show{display:block;animation:shake .4s}
+.alert.ok{background:rgba(63,184,168,.14);color:#9fe0d6;border-color:rgba(63,184,168,.4)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;opacity:0;transform:translateY(8px);animation:stepIn .45s forwards}
+.steps li .t{color:#8ea39c}
+.steps li .d{color:#e8f1ee;font-family:var(--text);font-size:.92rem}
+.steps li code{display:block;margin-top:4px;color:#9fe0d6;white-space:pre-wrap;word-break:break-word}
+@keyframes stepIn{to{opacity:1;transform:none}}
+.console .idle{color:#8ea39c;margin:auto 0;text-align:center;font-family:var(--text)}
+.console .src{margin-top:auto;padding-top:10px;border-top:1px solid #1f2b28;color:#8ea39c;font-family:var(--text);font-size:.85rem}
+.console .src b{color:#d6e4df;font-weight:600}
+.reset{appearance:none;border:1px solid #2c3b37;background:transparent;color:#d6e4df;border-radius:10px;padding:6px 12px;font:600 .82rem var(--text);cursor:pointer}
+@media (max-width:900px){.sim{grid-template-columns:1fr}.console{min-height:360px}}
+
+/* ===== v3: terminal ===== */
+.term{background:#0b1210;color:#d6e4df;border-radius:20px;box-shadow:var(--shadow);overflow:hidden;font:400 .92rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.term .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #1f2b28;color:#8ea39c;font-size:.8rem}
+.term .bar i{width:10px;height:10px;border-radius:50%;background:#2c3b37}
+.term .bar i:nth-child(1){background:#e07a5f}.term .bar i:nth-child(2){background:#f0b04a}.term .bar i:nth-child(3){background:#3fb8a8}
+.term .bar span{margin-left:8px}
+.term-out{height:360px;overflow-y:auto;padding:16px 18px 6px;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin}
+.term-out .p{color:#3fb8a8}.term-out .k{color:#f0b04a}.term-out .m{color:#8ea39c}.term-out .e{color:#e07a5f}.term-out .w{color:#e8f1ee;font-weight:600}
+.term-out a{color:#9fe0d6}
+.term-in{display:flex;align-items:center;gap:10px;padding:10px 18px 16px}
+.term-in label{color:#3fb8a8;white-space:nowrap}
+.term-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#e8f1ee;font:inherit;caret-color:#f0b04a}
+.term-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 16px}
+.term-chips button{appearance:none;background:#14201d;border:1px solid #24332f;color:#b4c2bd;border-radius:999px;padding:5px 11px;font:500 .82rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.term-chips button:hover{color:#e8f1ee;border-color:#3fb8a8}
+.term-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:20px;align-items:start}
+.feed{background:var(--raise);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.feed h3{font-size:1.1rem;margin-bottom:4px}
+.feed .sub{color:var(--ink3);font-size:.88rem;margin-bottom:14px}
+.feed ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.feed li{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.feed li a{text-decoration:none;font-weight:600;font-size:.94rem}
+.feed li span{color:var(--ink3);font-size:.82rem}
+@media (max-width:900px){.term-wrap{grid-template-columns:1fr}.term-out{height:320px}}
+
+/* ===== v3: command palette ===== */
+.kbd-btn{appearance:none;border:1px solid var(--line);background:var(--raise);color:var(--ink2);height:40px;padding:0 12px;border-radius:999px;font:600 .82rem var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.kbd-btn kbd{font:600 .78rem var(--text);padding:1px 6px;border-radius:5px;background:var(--sunk);color:var(--ink)}
+.pal{position:fixed;inset:0;z-index:300;display:none;place-items:start center;padding:12vh max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--ink) 40%,transparent);backdrop-filter:blur(4px)}
+.pal.open{display:grid;animation:fadeIn .15s}
+.pal-box{width:min(560px,100%);background:var(--raise);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);overflow:hidden;border:1px solid var(--line);animation:pop .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:0}}
+.pal-box input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:500 1.05rem var(--text);padding:18px 20px;outline:0}
+.pal-list{list-style:none;margin:0;padding:8px;max-height:min(52vh,420px);overflow:auto}
+.pal-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;color:var(--ink2)}
+.pal-list li[aria-selected="true"]{background:var(--sunk);color:var(--ink)}
+.pal-list li em{font-style:normal;font-size:.8rem;color:var(--ink3)}
+.pal-empty{padding:16px 20px;color:var(--ink3)}
+@media (max-width:820px){.kbd-btn kbd{display:none}}
 </style>
 </head>
 <body data-view="all">
 <div class="intro-screen" id="intro" aria-hidden="true"><div><div class="bars"><i></i><i></i><i></i><i></i></div><p>Eswar Surya</p></div></div>
 <div class="progress" id="progress" aria-hidden="true"></div>
-<div class="cursor" id="cursor" aria-hidden="true"><span>Open</span></div><div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div><div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Quick actions"><div class="pal-box"><input id="pal-input" placeholder="Type a command: cv, projects, contact…" aria-controls="pal-list" autocomplete="off"><ul class="pal-list" id="pal-list" role="listbox"></ul></div></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top" id="top">
   <div class="wrap nav">
     <a class="mark keep" href="#main" aria-label="Eswar Surya Danaboina, home"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>Eswar Surya</a>
     <nav class="navlinks" aria-label="Main">
       <a href="#stack">The stack</a><a href="#experience">Experience</a><a href="#work">Work</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+      <button class="kbd-btn keep" id="kbd" type="button" aria-label="Open quick actions"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Quick <kbd>Ctrl K</kbd></button>
       <button class="icon-btn keep" id="theme" type="button" aria-label="Switch colour theme">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
@@ -497,6 +578,31 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   </div>
 </section>
 
+<section class="section" id="incident" aria-labelledby="sim-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="sim-title" class="split">Break something.</h2>
+      <p class="lede">Pick a layer and inject a fault. You'll see how I'd work it, step by step, with the checks and commands I actually use. It's a simulation; each scenario says where I've done the real thing.</p>
+    </div>
+    <div class="sim">
+      <div class="svc-grid" role="group" aria-label="Choose a fault to inject">
+        <button type="button" class="svc" data-s="floor" style="--c:var(--l1)" aria-pressed="false"><span class="top"><b>Data centre floor</b><span class="st"><i></i><span>Healthy</span></span></span><svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="fault">Inject: alarm on the floor</span></button>
+        <button type="button" class="svc" data-s="network" style="--c:var(--l2)" aria-pressed="false"><span class="top"><b>Network</b><span class="st"><i></i><span>Healthy</span></span></span><svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="fault">Inject: packet loss between sites</span></button>
+        <button type="button" class="svc" data-s="platform" style="--c:var(--l3)" aria-pressed="false"><span class="top"><b>Platform</b><span class="st"><i></i><span>Healthy</span></span></span><svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="fault">Inject: service gets slow</span></button>
+        <button type="button" class="svc" data-s="delivery" style="--c:var(--l4)" aria-pressed="false"><span class="top"><b>Delivery</b><span class="st"><i></i><span>Healthy</span></span></span><svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="fault">Inject: a bad release</span></button>
+        <p class="sim-hint">The lines are live, simulated signals. They spike when a fault is injected and settle once it's fixed.</p>
+      </div>
+      <div class="console" aria-live="polite">
+        <div class="bar"><i></i><i></i><i></i><span id="sim-clock">incident console · idle</span></div>
+        <div class="alert" id="sim-alert"></div>
+        <p class="idle" id="sim-idle">Choose a layer on the left to start an incident.</p>
+        <ol class="steps" id="sim-steps"></ol>
+        <div class="src" id="sim-src" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="section" id="experience" aria-labelledby="exp-title">
   <div class="wrap">
     <div class="head">
@@ -565,7 +671,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     </div>
 
     <div class="featured" style="display:flex;flex-direction:column">
-      <article class="case" data-cursor="Open" data-t="dc" style="--c:var(--l2)">
+      <article class="case" data-t="dc" style="--c:var(--l2)">
         <div>
           <p class="k">Linux internals · networking</p>
           <h3>Linux &amp; Network Troubleshooting Lab</h3>
@@ -574,7 +680,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>I troubleshoot from evidence, layer by layer, with the same tools a NOC or ops engineer reaches for at 3am.</p><div class="tags"><span class="tag">strace · lsof</span><span class="tag">tcpdump · tshark</span><span class="tag">tc netem</span></div></div>
       </article>
-      <article class="case" data-cursor="Open" data-t="dc" style="--c:var(--l1)">
+      <article class="case" data-t="dc" style="--c:var(--l1)">
         <div>
           <p class="k">On-premise · hybrid cloud</p>
           <h3>Hybrid On-Premise Data Centre Lab</h3>
@@ -583,7 +689,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>How on-premise and cloud fit together: replication, VPN tunnels, load balancing and the monitoring that watches them.</p><div class="tags"><span class="tag">MySQL</span><span class="tag">WireGuard</span><span class="tag">AWS VPN</span><span class="tag">ELK</span></div></div>
       </article>
-      <article class="case" data-cursor="Open" data-t="both" style="--c:var(--l4)">
+      <article class="case" data-t="both" style="--c:var(--l4)">
         <div>
           <p class="k">AI-assisted operations</p>
           <h3>AIOps Triage Agent</h3>
@@ -592,7 +698,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>Using AI to speed up alert triage without handing it the keys: read-only access, RBAC and a human approval gate.</p><div class="tags"><span class="tag">Claude API</span><span class="tag">Kubernetes</span><span class="tag">RBAC</span></div></div>
       </article>
-      <article class="case" data-cursor="Open" data-t="devops" style="--c:var(--l3)">
+      <article class="case" data-t="devops" style="--c:var(--l3)">
         <div>
           <p class="k">CI/CD</p>
           <h3>Jenkins Pipeline with Automatic Rollback</h3>
@@ -601,7 +707,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>The same idea as my Blockstars work, rebuilt in public: fast releases that are safe to undo.</p><div class="tags"><span class="tag">Jenkins JCasC</span><span class="tag">Docker</span><span class="tag">Rollback</span></div></div>
       </article>
-      <article class="case" data-cursor="Open" data-t="devops" style="--c:var(--l3)">
+      <article class="case" data-t="devops" style="--c:var(--l3)">
         <div>
           <p class="k">Distributed systems · SRE</p>
           <h3>Go Replicated Key-Value Store</h3>
@@ -610,7 +716,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         </div>
         <div class="proves"><b>What it shows</b><p>Reliability as practice: SLOs, error budgets, load tests, a game day and a blameless write-up.</p><div class="tags"><span class="tag">Go</span><span class="tag">SLO</span><span class="tag">k6</span></div></div>
       </article>
-      <article class="case" data-cursor="Open" data-t="both" style="--c:var(--l2)">
+      <article class="case" data-t="both" style="--c:var(--l2)">
         <div>
           <p class="k">Observability · live data</p>
           <h3>Rail Pulse: Irish Rail Monitor</h3>
@@ -638,6 +744,34 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <div class="mini" data-t="both"><h4>Formula 1 Analytics Pipeline</h4><p>FastF1 extraction, reusable ETL, cleaning and driver and constructor analysis prepared for Power BI.</p><a href="https://github.com/eswarsurya/formula1-analytics" target="_blank" rel="noopener">View ↗</a></div>
       </div>
     </details>
+  </div>
+</section>
+
+<section class="section" id="shell" aria-labelledby="shell-title" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="shell-title" class="split">Or ask my shell.</h2>
+      <p class="lede">A small terminal that knows about me. Type <b>help</b>, use the arrow keys for history and Tab to complete, or tap a command below.</p>
+    </div>
+    <div class="term-wrap">
+      <div class="term">
+        <div class="bar"><i></i><i></i><i></i><span>eswar@dublin: ~</span></div>
+        <div class="term-out" id="term-out" role="log" aria-live="polite" tabindex="0"></div>
+        <form class="term-in" id="term-form" autocomplete="off"><label for="term-input">eswar@dublin:~$</label><input id="term-input" spellcheck="false" autocapitalize="off" aria-label="Type a command, for example help"></form>
+        <div class="term-chips" aria-label="Quick commands">
+          <button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="now">now</button><button type="button" data-cmd="experience">experience</button><button type="button" data-cmd="projects">projects</button><button type="button" data-cmd="traceroute pipeline">traceroute pipeline</button><button type="button" data-cmd="git log">git log</button><button type="button" data-cmd="cv">cv</button><button type="button" data-cmd="sudo hire eswar">sudo hire eswar</button>
+        </div>
+      </div>
+      <aside class="feed" aria-labelledby="feed-title">
+        <h3 id="feed-title">Recently shipped</h3>
+        <p class="sub" id="feed-sub">Latest commits to my projects, straight from GitHub.</p>
+        <ol id="feed-list">
+          <li><a href="https://github.com/eswarsurya/devops-portfolio" target="_blank" rel="noopener">devops-portfolio</a><span>16 DevOps projects, each with its own CI workflow</span></li>
+          <li><a href="https://github.com/eswarsurya/eswar-portfolio" target="_blank" rel="noopener">eswar-portfolio</a><span>This site: one HTML file, no build step</span></li>
+          <li><a href="https://github.com/eswarsurya/human-vitals-anomaly-api" target="_blank" rel="noopener">human-vitals-anomaly-api</a><span>My MSc thesis model served as a tested API</span></li>
+        </ol>
+      </aside>
+    </div>
   </div>
 </section>
 
@@ -800,6 +934,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   });
   // ===== motion layer =====
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) { const k = document.querySelector('#kbd kbd'); if (k) k.textContent = '⌘K'; }
 
   // intro screen, once per visit
   const intro = document.getElementById('intro');
@@ -858,15 +993,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
   // custom cursor and magnetic buttons (mouse only)
   if (fine && !reduce) {
-    const c = document.getElementById('cursor'), dot = document.getElementById('cursor-dot'), lab = c.querySelector('span');
+    const c = document.getElementById('cursor'), dot = document.getElementById('cursor-dot');
     let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y;
     addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; c.classList.add('on'); dot.classList.add('on'); dot.style.transform = `translate(${x}px,${y}px)`; }, { passive: true });
     document.addEventListener('pointerleave', () => { c.classList.remove('on'); dot.classList.remove('on'); });
-    (function loop(){ cx += (x - cx) * .18; cy += (y - cy) * .18; c.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+    addEventListener('pointerdown', () => c.classList.add('down')); addEventListener('pointerup', () => c.classList.remove('down'));
+    (function loop(){ cx += (x - cx) * .2; cy += (y - cy) * .2; c.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
     document.addEventListener('pointerover', e => {
-      const lb = e.target.closest('[data-cursor]'), ln = e.target.closest('a,button,summary,.view button');
-      c.classList.toggle('label', !!lb && !ln); c.classList.toggle('link', !!ln);
-      if (lb) lab.textContent = lb.dataset.cursor;
+      const ln = e.target.closest('a,button,summary,[role="option"]'), tx = e.target.closest('input,textarea,.term-out');
+      c.classList.toggle('link', !!ln); c.classList.toggle('text', !ln && !!tx);
     });
     document.querySelectorAll('.btn,.icon-btn,.links a').forEach(el => {
       el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
@@ -906,6 +1041,194 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); en.target.classList.remove('pre'); ro.unobserve(en.target); } }), { rootMargin: '0px 0px -12% 0px' });
     revealEls.forEach(el => ro.observe(el));
   }
+
+  // ===== v3: incident simulator =====
+  const SC = {
+    floor: { title: 'Alarm on the data centre floor', mttr: '12m 30s', src: "Where I've done this for real: <b>my shifts at ICTS</b>, on site at an AWS data centre in Dublin.", steps: [
+      ['00:00', 'Alarm comes in on the monitoring system. Acknowledge it and note the time, zone and type.'],
+      ['00:30', 'Check the cameras for that zone, so responders know what they are walking into.'],
+      ['01:30', 'Raise a ticket with everything known so far: time, location, alarm type, what the cameras show.'],
+      ['02:00', 'Escalate to the on-site engineering team and stay on it until they confirm they have it.'],
+      ['12:00', 'The engineer finds the cause and clears it. The alarm returns to normal and I update the ticket.'],
+      ['12:30', 'Add it to the shift handover so the next shift knows exactly what happened.'] ] },
+    network: { title: 'Packet loss between two sites', mttr: '9m 10s', src: "Where I've done this: my <b>Linux &amp; Network Troubleshooting Lab</b>, where loss is injected with tc netem and counted in tshark.", steps: [
+      ['00:00', 'Alert: 12% packet loss between site A and site B. Confirm it first.', 'ping -c 50 10.0.2.10'],
+      ['01:00', 'Find the hop where the loss starts.', 'mtr -rw 10.0.2.10'],
+      ['02:30', 'Check the interface for errors, drops and CRC counters.', 'ip -s link show eth1'],
+      ['04:00', 'Count retransmissions to see the real impact on traffic.', 'tshark -i eth1 -Y "tcp.analysis.retransmission"'],
+      ['06:30', 'Found it: a netem rule adding loss on eth1. Remove it.', 'tc qdisc show dev eth1\ntc qdisc del dev eth1 root'],
+      ['09:10', 'Re-test: 0% loss. Write down the cause and the fix.', 'ping -c 50 10.0.2.10'] ] },
+    platform: { title: 'Service gets slow: p95 latency 300 ms to 2.4 s', mttr: '41m', src: "Where I've done this: <b>on call at Blockstars</b>, where I traced a production slowdown to slow database queries.", steps: [
+      ['00:00', 'Alert: p95 latency jumps. Check the dashboards: CPU and memory are normal, so it is not capacity.'],
+      ['04:00', 'Application logs show the slow requests are all on a few endpoints.', 'kubectl logs deploy/api --since=15m | grep -i slow'],
+      ['11:00', 'Database metrics: query time on one table is far above normal.'],
+      ['18:00', 'Pull the slow queries and share them with the developers, with the evidence.'],
+      ['35:00', 'Developers ship the fix. Watch the latency come back down.'],
+      ['41:00', 'Back to normal. Write a short note: what happened, how it was found, what changed.'] ] },
+    delivery: { title: 'A bad release goes out', mttr: '6m', src: "Where I've done this: my <b>Jenkins Pipeline with Automatic Rollback</b> project, where CI ships a broken release on purpose and proves it never reaches production.", steps: [
+      ['00:00', 'New release v1.4.2 starts deploying.'],
+      ['00:40', 'Post-deploy health check fails: the health endpoint returns 500.', 'curl -fsS https://app.internal/healthz'],
+      ['01:00', 'The pipeline stops the rollout and rolls back to v1.4.1 on its own.'],
+      ['01:30', 'Confirm the old version is healthy again.', 'curl -fsS https://app.internal/healthz'],
+      ['03:00', 'Find what changed, fix it, and send it back through test, scan and staging.', 'git diff v1.4.1..v1.4.2'],
+      ['06:00', 'The fixed release passes every stage and goes out.'] ] },
+  };
+  const svcs = [...document.querySelectorAll('.svc')];
+  const sig = {}; svcs.forEach(b => { sig[b.dataset.s] = { v: Array.from({ length: 40 }, () => 28 + Math.random() * 10), mode: 'ok', el: b, path: b.querySelector('path') }; });
+  const drawSig = () => { for (const k in sig) { const g = sig[k]; const target = g.mode === 'down' ? 82 : g.mode === 'fixing' ? 55 : 30; const last = g.v[g.v.length - 1];
+      g.v.push(last + (target - last) * .25 + (Math.random() - .5) * (g.mode === 'down' ? 18 : 8)); g.v.shift();
+      g.path.setAttribute('d', g.v.map((y, i) => `${i ? 'L' : 'M'}${(i / 39 * 200).toFixed(1)} ${(38 - Math.max(2, Math.min(36, y * .38))).toFixed(1)}`).join(' ')); } };
+  drawSig(); if (!reduce) setInterval(drawSig, 140);
+  const steps = document.getElementById('sim-steps'), alertEl = document.getElementById('sim-alert'), idle = document.getElementById('sim-idle'), src = document.getElementById('sim-src'), clock = document.getElementById('sim-clock');
+  let timers = [];
+  const setState = (k, mode, label) => { const g = sig[k]; g.mode = mode; g.el.classList.toggle('down', mode === 'down'); g.el.classList.toggle('fixing', mode === 'fixing'); g.el.querySelector('.st span').textContent = label; };
+  const run = k => {
+    timers.forEach(clearTimeout); timers = []; const sc = SC[k];
+    svcs.forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.s === k)); if (b.dataset.s !== k) setState(b.dataset.s, 'ok', 'Healthy'); });
+    setState(k, 'down', 'Alert'); idle.hidden = true; steps.innerHTML = ''; src.hidden = true;
+    alertEl.className = 'alert show'; alertEl.textContent = 'ALERT · ' + sc.title; clock.textContent = 'incident console · investigating';
+    const gap = reduce ? 0 : 1150;
+    sc.steps.forEach((st, i) => timers.push(setTimeout(() => {
+      const li = document.createElement('li'); li.innerHTML = `<span class="t">T+${st[0]}</span><span class="d"></span>`;
+      li.querySelector('.d').textContent = st[1];
+      if (st[2]) { const c = document.createElement('code'); c.textContent = '$ ' + st[2].replace(/\n/g, '\n$ '); li.querySelector('.d').appendChild(c); }
+      steps.appendChild(li); clock.textContent = `incident console · T+${st[0]}`;
+      if (i === Math.floor(sc.steps.length / 2)) setState(k, 'fixing', 'Fixing');
+      if (i === sc.steps.length - 1) { setState(k, 'ok', 'Healthy'); alertEl.className = 'alert show ok'; alertEl.textContent = `RESOLVED · simulated time to resolve: ${sc.mttr}`; src.innerHTML = sc.src + ' <button type="button" class="reset" id="sim-reset">Run another</button>'; src.hidden = false;
+        document.getElementById('sim-reset').addEventListener('click', () => { svcs.forEach(b => b.setAttribute('aria-pressed', 'false')); steps.innerHTML = ''; alertEl.className = 'alert'; src.hidden = true; idle.hidden = false; clock.textContent = 'incident console · idle'; }); }
+    }, i * gap + 400)));
+  };
+  svcs.forEach(b => b.addEventListener('click', () => run(b.dataset.s)));
+
+  // ===== v3: terminal =====
+  const out = document.getElementById('term-out'), form = document.getElementById('term-form'), input = document.getElementById('term-input');
+  const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const print = html => { const d = document.createElement('div'); d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; };
+  const L = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  let commitsCache = null;
+  const getCommits = () => commitsCache || (commitsCache = fetch('https://api.github.com/users/eswarsurya/events/public?per_page=40').then(r => r.ok ? r.json() : Promise.reject())
+      .then(ev => ev.filter(e => e.type === 'PushEvent').flatMap(e => (e.payload.commits || []).map(c => ({ repo: e.repo.name.split('/')[1], msg: c.message.split('\n')[0], sha: c.sha.slice(0, 7), at: e.created_at, url: `https://github.com/${e.repo.name}/commit/${c.sha}` })))).catch(() => []));
+  const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+  const CMDS = {
+    help: () => `<span class="w">Commands</span>
+  <span class="k">whoami</span>        who I am
+  <span class="k">now</span>           what I'm doing today
+  <span class="k">experience</span>    where I've worked
+  <span class="k">projects</span>      my strongest projects
+  <span class="k">skills</span>        tools, grouped by layer
+  <span class="k">certs</span>         what I'm studying for
+  <span class="k">traceroute pipeline</span>   the path I've worked, end to end
+  <span class="k">uptime</span>        years in infrastructure
+  <span class="k">git log</span>       latest commits, live from GitHub
+  <span class="k">cv</span>            download a CV
+  <span class="k">contact</span>       how to reach me
+  <span class="k">clear</span>         clear the screen`,
+    whoami: () => `<span class="w">Eswar Surya Danaboina</span> · Dublin, Ireland · eligible to work in Ireland
+Data centre and NOC operations · DevOps · site reliability · cloud`,
+    now: () => `On 24x7 shifts on site at an AWS data centre (ICTS UK &amp; Ireland):
+alarms and camera monitoring, tickets and escalation, access, vendor escorts,
+parts checks and RMA tracking. Promoted from front desk after one year.`,
+    experience: () => `<span class="k">Jun 2025 – now</span>   IT System Security Administrator · ICTS UK &amp; Ireland, AWS data centre, Dublin
+<span class="k">2022 – 2024</span>      DevOps Engineer · Blockstars (remote, India)
+                 Jenkins pipelines: releases from 2h+ to ~15 min · on-call for 20–100 AWS servers
+<span class="k">2021</span>             DevOps Engineer Intern · Signovate Technologies, Bengaluru`,
+    projects: () => [
+      ['Linux & Network Troubleshooting Lab', 'linux-troubleshooting-lab', '13 real faults broken and fixed in CI'],
+      ['Hybrid On-Premise Data Centre Lab', 'onprem-platform-lab', 'private DC joined to AWS over VPN, 40+ checks'],
+      ['AIOps Triage Agent', 'aiops-triage-agent', 'AI triage with read-only tools and human approval'],
+      ['Jenkins Pipeline with Automatic Rollback', 'jenkins-pipeline', 'bad releases never reach production'],
+      ['Go Replicated Key-Value Store', 'go-replicated-kv', 'quorum, SLOs, game day and postmortem'],
+      ['Rail Pulse', 'rail-pulse', 'live Irish Rail data run like an SRE service'],
+    ].map(([n, d, t]) => `<span class="k">›</span> ${L('https://github.com/eswarsurya/devops-portfolio/tree/main/projects/' + d, esc(n))}  <span class="m">${t}</span>`).join('\n') + `\n<span class="m">All 18: ${L('https://github.com/eswarsurya/devops-portfolio', 'github.com/eswarsurya/devops-portfolio')}</span>`,
+    skills: () => `<span class="k">floor</span>     24x7 shifts · alarm monitoring · ticketing · access · RMA · handovers
+<span class="k">network</span>   TCP/IP · VLANs · DNS/TLS · VPNs · tcpdump/tshark · BGP/OSPF (labs)
+<span class="k">platform</span>  Linux · Docker · Kubernetes · Prometheus · Grafana · ELK
+<span class="k">delivery</span>  Jenkins · GitHub Actions · Terraform · Ansible · AWS
+<span class="k">code</span>      Bash · Python · Go · SQL · AI agents with human approval`,
+    certs: () => `<span class="k">Juniper JNCIA-Junos</span>   target: December 2026
+<span class="k">Cisco CCNA</span>            target: early 2027
+<span class="m">Not passed yet. Courses done: AWS Cloud Practitioner Essentials, Agile Scrum Master.</span>`,
+    uptime: () => `career uptime: 5 years in infrastructure · DevOps 2021–2024 · data centre 2025–now · load average: high`,
+    'traceroute pipeline': () => {
+      const hops = [['rack', 'data centre floor · alarms, access, RMA', 'ICTS'], ['switch', 'network · VLANs, VPNs, packet capture', 'labs'], ['router', 'network · BGP/OSPF', 'labs, studying CCNA'], ['node', 'platform · Linux, Kubernetes, on-call', 'Blockstars'], ['jenkins', 'delivery · pipelines, Terraform', 'Blockstars'], ['production', 'releases in ~15 min, safe to roll back', 'Blockstars']];
+      return `traceroute to production, 6 hops max\n` + hops.map((h, i) => ` ${i + 1}  <span class="k">${h[0].padEnd(11)}</span>${h[1]}  <span class="m">(${h[2]})</span>`).join('\n');
+    },
+    'git log': async () => { const c = (await getCommits()).slice(0, 6);
+      if (!c.length) return `<span class="m">Couldn't reach GitHub from here. Browse the history at ${L('https://github.com/eswarsurya/devops-portfolio/commits/main', 'github.com/eswarsurya/devops-portfolio')}.</span>`;
+      return c.map(x => `<span class="k">${x.sha}</span> ${L(x.url, esc(x.msg))}  <span class="m">${esc(x.repo)} · ${ago(x.at)}</span>`).join('\n'); },
+    cv: () => `${L('cv/Eswar_Danaboina_CV_Data_Centre.pdf', 'Eswar_Danaboina_CV_Data_Centre.pdf')}   data centre, NOC and IT operations
+${L('cv/Eswar_Danaboina_CV_DevOps.pdf', 'Eswar_Danaboina_CV_DevOps.pdf')}        DevOps, SRE and cloud`,
+    contact: () => `email     <span class="w">eswardanaboina@gmail.com</span>
+linkedin  ${L('https://www.linkedin.com/in/eswarsurya76/', 'linkedin.com/in/eswarsurya76')}
+github    ${L('https://github.com/eswarsurya', 'github.com/eswarsurya')}`,
+    'sudo hire eswar': () => `[sudo] password for recruiter: ********
+<span class="p">Permission granted.</span> Next step: an email to <span class="w">eswardanaboina@gmail.com</span>
+or a CV: ${L('cv/Eswar_Danaboina_CV_Data_Centre.pdf', 'data centre')} · ${L('cv/Eswar_Danaboina_CV_DevOps.pdf', 'DevOps')}`,
+    ls: () => `about.txt  experience/  projects/  cv/  contact.txt   <span class="m">(try: help)</span>`,
+    'ping eswar': () => `PING eswar (Dublin): 56 data bytes\n64 bytes from eswar: icmp_seq=1 ttl=64 time=0.4 ms\n<span class="m">--- reachable. Best route: email. ---</span>`,
+  };
+  const names = Object.keys(CMDS).concat(['clear']);
+  const hist = []; let hi = 0;
+  const exec = async raw => {
+    const cmd = raw.trim().replace(/\s+/g, ' '); if (!cmd) return;
+    print(`<span class="p">eswar@dublin:~$</span> ${esc(cmd)}`); hist.push(cmd); hi = hist.length;
+    const key = cmd.toLowerCase();
+    if (key === 'clear') { out.innerHTML = ''; return; }
+    const fn = CMDS[key] || (key.startsWith('sudo') ? () => `<span class="e">Nice try.</span> Only <span class="k">sudo hire eswar</span> works here.` : null);
+    if (!fn) { print(`<span class="e">command not found:</span> ${esc(cmd)}  <span class="m">(type help)</span>`); return; }
+    print(await fn());
+  };
+  print(`<span class="m">Welcome. Type</span> <span class="k">help</span> <span class="m">to see what I can tell you.</span>`);
+  form.addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; exec(v); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); if (hi < hist.length - 1) input.value = hist[++hi]; else { hi = hist.length; input.value = ''; } }
+    else if (e.key === 'Tab') { e.preventDefault(); const v = input.value.toLowerCase(); const m = names.filter(n => n.startsWith(v)); if (m.length === 1) input.value = m[0]; else if (m.length > 1) print(`<span class="m">${m.join('   ')}</span>`); }
+  });
+  document.querySelectorAll('.term-chips button').forEach(b => b.addEventListener('click', () => exec(b.dataset.cmd)));
+  out.addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
+
+  // live "recently shipped" feed (keeps the static list if GitHub can't be reached)
+  getCommits().then(c => { if (!c.length) return; const list = document.getElementById('feed-list'); list.innerHTML = '';
+    c.slice(0, 5).forEach(x => { const li = document.createElement('li'); li.innerHTML = `<a href="${x.url}" target="_blank" rel="noopener"></a><span></span>`; li.firstChild.textContent = x.msg; li.lastChild.textContent = `${x.repo} · ${ago(x.at)}`; list.appendChild(li); });
+    document.getElementById('feed-sub').textContent = 'Live from GitHub: my latest commits.'; });
+
+  // ===== v3: command palette (Ctrl/Cmd + K) =====
+  const pal = document.getElementById('pal'), pin = document.getElementById('pal-input'), plist = document.getElementById('pal-list');
+  const go = id => () => document.getElementById(id).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  const ACT = [
+    ['Download Data Centre CV', 'CV', () => open('cv/Eswar_Danaboina_CV_Data_Centre.pdf', '_blank')],
+    ['Download DevOps CV', 'CV', () => open('cv/Eswar_Danaboina_CV_DevOps.pdf', '_blank')],
+    ['Copy email address', 'Contact', () => { navigator.clipboard?.writeText('eswardanaboina@gmail.com').catch(() => {}); }],
+    ['Open LinkedIn', 'Contact', () => open('https://www.linkedin.com/in/eswarsurya76/', '_blank')],
+    ['Open GitHub', 'Contact', () => open('https://github.com/eswarsurya', '_blank')],
+    ['Go to: Four layers, one system', 'Section', go('stack')],
+    ['Go to: Break something (incident simulator)', 'Section', go('incident')],
+    ['Go to: Experience', 'Section', go('experience')],
+    ['Go to: Projects', 'Section', go('work')],
+    ['Go to: Terminal', 'Section', () => { go('shell')(); setTimeout(() => input.focus({ preventScroll: true }), 500); }],
+    ['Go to: Skills', 'Section', go('skills')],
+    ['Go to: Contact', 'Section', go('contact')],
+    ['Switch light / dark theme', 'Theme', () => document.getElementById('theme').click()],
+  ];
+  let sel = 0, shown = ACT;
+  const render = () => { const q = pin.value.toLowerCase().trim(); shown = ACT.filter(a => a[0].toLowerCase().includes(q) || a[1].toLowerCase().includes(q)); sel = Math.min(sel, Math.max(0, shown.length - 1));
+    plist.innerHTML = shown.length ? '' : '<li class="pal-empty">Nothing matches. Try "cv" or "projects".</li>';
+    shown.forEach((a, i) => { const li = document.createElement('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === sel)); li.innerHTML = '<span></span><em></em>'; li.firstChild.textContent = a[0]; li.lastChild.textContent = a[1];
+      li.addEventListener('pointerenter', () => { sel = i; [...plist.children].forEach((c, j) => c.setAttribute('aria-selected', String(j === sel))); });
+      li.addEventListener('click', () => { close(); a[2](); }); plist.appendChild(li); }); };
+  let lastFocus = null;
+  const openPal = () => { lastFocus = document.activeElement; pal.classList.add('open'); pin.value = ''; sel = 0; render(); pin.focus(); };
+  const close = () => { pal.classList.remove('open'); lastFocus?.focus?.({ preventScroll: true }); };
+  document.getElementById('kbd').addEventListener('click', openPal);
+  addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('open') ? close() : openPal(); } else if (e.key === 'Escape' && pal.classList.contains('open')) close(); });
+  pal.addEventListener('click', e => { if (e.target === pal) close(); });
+  pin.addEventListener('input', () => { sel = 0; render(); });
+  pin.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, shown.length); render(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % Math.max(1, shown.length); render(); }
+    else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); const a = shown[sel]; close(); a[2](); }
+  });
 
 })();
 </script>

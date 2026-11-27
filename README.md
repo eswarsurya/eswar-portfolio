@@ -11,4 +11,4 @@ The site is a single static page (`index.html`, no build step) published from `m
 The site's claims follow the same rule as my CV: experience is what I did at work; projects are what's in the repositories, and live cloud deployments are only claimed where supporting evidence is published.
 
 
-**Files:** `index.html` (the whole site, no build step), `cv/` (the two public CVs linked from the page, without a phone number), `assets/portrait.jpg` (optional photo; the page shows initials until it exists).
+**Files:** `index.html` (the whole site, no build step), `cv/` (the two public CVs linked from the page, without a phone number), `assets/eswar.webp` (the portrait in the hero, background removed).

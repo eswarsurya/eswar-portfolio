@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A one-page NOC runbook by Eswar Surya Danaboina: how he handles a link-down or packet-loss alert between two sites.">
+<title>Link-Down Runbook · Eswar Surya Danaboina</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single readable column like a printed runbook; numbered steps are a real sequence; commands in side-by-side tabs per platform */
+:root{
+  --bg:#f5f7f6; --paper:#ffffff; --ink:#15211e; --ink2:#43524e; --line:#d6dedb;
+  --accent:#0f6b5c; --accent-soft:#e2f0ec; --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#a3352a; --bad-soft:#f8e3e0;
+  --code-bg:#0f1a17; --code-ink:#d7e6e1; --code-dim:#86a29a;
+  --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --text:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --paper:#161f1d; --ink:#e3ece9; --ink2:#a6b6b1; --line:#2a3734;
+  --accent:#4fc2ab; --accent-soft:#1a302b; --warn:#f0b04a; --warn-soft:#2d2414; --bad:#f08a7c; --bad-soft:#331c19;
+  --code-bg:#0a100f; --code-ink:#d7e6e1; --code-dim:#7f9a93; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --paper:#161f1d; --ink:#e3ece9; --ink2:#a6b6b1; --line:#2a3734;
+  --accent:#4fc2ab; --accent-soft:#1a302b; --warn:#f0b04a; --warn-soft:#2d2414; --bad:#f08a7c; --bad-soft:#331c19;
+  --code-bg:#0a100f; --code-ink:#d7e6e1; --code-dim:#7f9a93; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--text);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:780px;margin:0 auto;display:grid;gap:28px}
+header{display:grid;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:20px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font:500 .85rem var(--mono);color:var(--ink2)}
+h1{font:700 clamp(1.8rem,4.5vw,2.5rem)/1.15 var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 1.3rem/1.3 var(--display);margin:0 0 10px;text-wrap:balance}
+h3{font:600 1.02rem var(--display);margin:0}
+p{margin:0}
+.lede{color:var(--ink2);max-width:65ch}
+section{display:grid;gap:12px}
+.wrap>*,section>*,.tpl{min-width:0}
+.note{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 14px;border-radius:0 8px 8px 0;font-size:.94rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:6px;min-width:0}
+.sev{display:grid;gap:8px}
+.sev div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.pill{font:600 .78rem var(--mono);padding:2px 8px;border-radius:999px;text-align:center}
+.p1{background:var(--bad-soft);color:var(--bad)}.p2{background:var(--warn-soft);color:var(--warn)}.p3{background:var(--accent-soft);color:var(--accent)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+ol.steps>li::before{content:counter(s);font:600 .95rem var(--mono);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg)}
+ol.steps .body{display:grid;gap:8px;min-width:0}
+ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink2);font:500 .85rem var(--mono);padding:6px 12px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);font:400 .86rem/1.6 var(--mono);padding:14px 16px;border-radius:10px;overflow-x:auto}
+pre .c{color:var(--code-dim)}
+code{font-family:var(--mono);font-size:.9em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre code{background:none;padding:0;font-size:inherit}
+.tpl{position:relative}
+.copy{position:absolute;top:8px;right:8px;appearance:none;border:1px solid var(--code-dim);background:transparent;color:var(--code-ink);font:500 .78rem var(--text);padding:4px 10px;border-radius:6px;cursor:pointer}
+.esc li strong{color:var(--bad)}
+.back{margin:0;font-size:.92rem}.back a,footer a{color:var(--accent)}
+html{background:var(--bg)}
+footer{border-top:1px solid var(--line);padding-top:16px;color:var(--ink2);font-size:.9rem;display:grid;gap:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <p class="back"><a href="../">&larr; Back to portfolio</a></p>
+  <header>
+    <div class="meta"><span>RUNBOOK · NOC</span><span>v1.0</span><span>Dec 2026</span></div>
+    <h1>Link down or packet loss between two sites</h1>
+    <p class="lede">What I do, in order, when monitoring says a link between Site A and Site B is down or dropping packets. The goal is to restore service or hand it to the right team quickly, with a clear record of what was checked.</p>
+  </header>
+
+  <p class="note">Work sample by Eswar Surya Danaboina. It is based on standard practice and my own college and home lab work, not on any employer's internal procedures. Device names and IPs are examples.</p>
+
+  <section aria-labelledby="t1">
+    <h2 id="t1">When to use it</h2>
+    <div class="grid2">
+      <div class="box"><h3>Triggers</h3><ul><li>Interface down alarm on an inter-site link</li><li>Packet loss above 2% for 5 minutes</li><li>OSPF or BGP neighbour dropped</li><li>Users at one site report the other site is slow or unreachable</li></ul></div>
+      <div class="box"><h3>Have ready</h3><ul><li>Ticket or alert ID and start time</li><li>Device names and interfaces at both ends</li><li>Circuit ID and carrier contact, if it's a provider link</li><li>Read-only access to both devices</li></ul></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t2">
+    <h2 id="t2">Set the priority first</h2>
+    <div class="sev">
+      <div><span class="pill p1">P1</span><p>Site fully cut off, or customer-facing service down, and no backup path is carrying traffic.</p></div>
+      <div><span class="pill p2">P2</span><p>Main link down but traffic has failed over to a backup path, or loss is high enough that users notice.</p></div>
+      <div><span class="pill p3">P3</span><p>Low or brief loss, no user impact, redundancy still in place.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t3">
+    <h2 id="t3">Steps</h2>
+    <ol class="steps">
+      <li><div class="body"><h3>Acknowledge and tell people</h3><p>Acknowledge the alert so nobody else starts the same work. Post a first update in the ticket within 5 minutes: what is affected, the priority, and that investigation has started.</p></div></li>
+      <li><div class="body"><h3>Check it's real</h3><p>Look at the monitoring graph for the start time and whether loss is constant or bursty. Check for a planned change or maintenance window covering this link. If there is one, confirm with the change owner before going further.</p></div></li>
+      <li><div class="body"><h3>Test the path from both ends</h3><p>Ping and trace from Site A to Site B and back. Note where the loss starts. Loss at the first hop points to the local link or device. Loss in the middle points to the carrier or core.</p></div></li>
+      <li><div class="body"><h3>Read the interface</h3><p>Check status, error counters and logs on the devices at both ends. Rising CRC or input errors usually mean a physical problem (optic, cable, patch). A duplex or speed mismatch shows as late collisions or errors on one side only.</p></div></li>
+      <li><div class="body"><h3>Check routing</h3><p>Confirm OSPF or BGP neighbours are up and the route to the far site is in the table through the expected next hop. If the main path is down, confirm traffic moved to the backup path.</p></div></li>
+      <li><div class="body"><h3>Fix or escalate</h3><p>If the cause is clear and inside my access (for example, a port admin-down by mistake, with change approval), fix it and keep watching for 15 minutes. Otherwise escalate using the rules below, with everything gathered so far.</p></div></li>
+      <li><div class="body"><h3>Close it properly</h3><p>Confirm loss is back to 0% and neighbours are stable. Write the final ticket update and the shift handover note. If it happened more than once, suggest a problem record for root cause.</p></div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t4">
+    <h2 id="t4">Commands I use</h2>
+    <div class="tabs" role="tablist" aria-label="Platform">
+      <button role="tab" id="tab-ios" aria-selected="true" aria-controls="p-ios">Cisco IOS</button>
+      <button role="tab" id="tab-junos" aria-selected="false" aria-controls="p-junos">Juniper Junos</button>
+      <button role="tab" id="tab-linux" aria-selected="false" aria-controls="p-linux">Linux host</button>
+    </div>
+<pre id="p-ios" role="tabpanel" aria-labelledby="tab-ios"><code><span class="c"># status of all interfaces</span>
+show ip interface brief
+<span class="c"># errors, drops, CRC, duplex and speed on the link</span>
+show interfaces GigabitEthernet0/1
+<span class="c"># link flaps in the log</span>
+show logging | include LINK|LINEPROTO
+<span class="c"># routing neighbours and the path to the far site</span>
+show ip ospf neighbor
+show ip bgp summary
+show ip route 10.20.0.0
+<span class="c"># test from the device itself</span>
+ping 10.20.0.1 repeat 100
+traceroute 10.20.0.1</code></pre>
+<pre id="p-junos" role="tabpanel" aria-labelledby="tab-junos" hidden><code><span class="c"># status of all interfaces</span>
+show interfaces terse
+<span class="c"># errors, drops and optics detail on the link</span>
+show interfaces ge-0/0/1 extensive
+<span class="c"># link flaps in the log</span>
+show log messages | match "ge-0/0/1|LINK"
+<span class="c"># routing neighbours and the path to the far site</span>
+show ospf neighbor
+show bgp summary
+show route 10.20.0.0/16
+<span class="c"># test from the device itself</span>
+ping 10.20.0.1 count 100
+traceroute 10.20.0.1</code></pre>
+<pre id="p-linux" role="tabpanel" aria-labelledby="tab-linux" hidden><code><span class="c"># loss and latency over 100 packets</span>
+ping -c 100 10.20.0.1
+<span class="c"># per-hop loss, the quickest way to see where it starts</span>
+mtr -rwc 100 10.20.0.1
+traceroute 10.20.0.1
+<span class="c"># local interface errors and drops</span>
+ip -s link show eth0
+<span class="c"># is the route going where I expect?</span>
+ip route get 10.20.0.1</code></pre>
+  </section>
+
+  <section aria-labelledby="t5">
+    <h2 id="t5">When to escalate</h2>
+    <ul class="esc">
+      <li><strong>Straight away:</strong> any P1, or a P2 still not resolved after 30 minutes.</li>
+      <li><strong>Carrier:</strong> loss starts outside our devices, or the circuit is down at the provider edge. Raise a carrier ticket with the circuit ID.</li>
+      <li><strong>On-site team:</strong> CRC or optic errors point to a physical fault, so a technician needs to check or replace an optic or patch.</li>
+      <li><strong>Network engineering:</strong> routing looks wrong or a config change is needed that is outside my access.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t6">
+    <h2 id="t6">Ticket update template</h2>
+    <div class="tpl">
+<pre id="tpl-ticket"><code>Impact: Site A to Site B, [down / X% loss], P[1/2/3]
+Started: [time] | Detected by: [alert / user report]
+Checked: ping/mtr both ways, interface counters both ends, OSPF/BGP state
+Found: [e.g. CRC errors rising on Gi0/1 at Site A since 09:42]
+Action: [escalated to on-site team / carrier ticket #] at [time]
+Traffic: [on backup path / no backup]
+Next update: [time, within 30 min]</code></pre>
+      <button class="copy" type="button" data-target="tpl-ticket">Copy</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="t7">
+    <h2 id="t7">Handover note</h2>
+    <div class="tpl">
+<pre id="tpl-hand"><code>Open: [ticket], Site A-B link, P[x], owner [team]
+State now: [down / recovered at time / monitoring]
+Waiting on: [carrier ETA / technician / change approval]
+Watch for: [flaps on Gi0/1, loss returning above 2%]
+Next action and time: [...]</code></pre>
+      <button class="copy" type="button" data-target="tpl-hand">Copy</button>
+    </div>
+  </section>
+
+  <footer>
+    <p>Eswar Surya Danaboina · Dublin, Ireland · <a href="../">eswarsuryadanaboina.vercel.app</a></p>
+    <p>Feedback from NOC engineers welcome. I keep this updated as I learn.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function show(t){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});}
+  tabs.forEach(function(b,i){
+    b.addEventListener('click',function(){show(b)});
+    b.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();show(n);}});
+  });
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.dataset.target);var txt=el.innerText;
+      function done(){btn.textContent='Copied';setTimeout(function(){btn.textContent='Copy'},1500)}
+      try{navigator.clipboard.writeText(txt).then(done,function(){sel(el)})}catch(e){sel(el)}
+      function sel(n){var r=document.createRange();r.selectNodeContents(n);var s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selected'}
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

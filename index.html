@@ -638,6 +638,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
     <div class="head">
       <h2 id="sim-title" class="split">Break something.</h2>
       <p class="lede">Pick a layer and inject a fault. You'll see how I'd work it, step by step, with the checks and commands I actually use. It's a simulation; each scenario says where I've done the real thing.</p>
+      <p class="lede" style="margin-top:10px"><a href="runbook/">Read the one-page runbook I follow for a link-down alert &rarr;</a></p>
     </div>
     <div class="sim">
       <div class="svc-grid" role="group" aria-label="Choose a fault to inject">
@@ -1247,6 +1248,7 @@ or a CV: ${L('cv/Eswar_Danaboina_CV_Data_Centre.pdf', 'data centre')} · ${L('cv
     ['Open GitHub', 'Contact', () => open('https://github.com/eswarsurya', '_blank')],
     ['Go to: Four layers, one system', 'Section', go('stack')],
     ['Go to: Break something (incident simulator)', 'Section', go('incident')],
+    ['Open: Link-down runbook (work sample)', 'Page', () => { location.href = 'runbook/'; }],
     ['Go to: Experience', 'Section', go('experience')],
     ['Go to: Projects', 'Section', go('work')],
     ['Go to: Terminal', 'Section', () => { go('shell')(); setTimeout(() => input.focus({ preventScroll: true }), 500); }],

@@ -795,8 +795,8 @@ footer .updated{color:var(--ink3)}
           <h2 id="lane-headline">DevOps and SRE, with releases I can prove.</h2>
         </div>
         <div class="lane-switch" role="group" aria-label="Choose a recruiter lane">
-          <button type="button" data-lane="devops" aria-pressed="true">DevOps/SRE</button>
-          <button type="button" data-lane="datacentre" aria-pressed="false">Data Centre</button>
+          <button type="button" data-lane="devops" aria-pressed="false">DevOps/SRE</button>
+          <button type="button" data-lane="datacentre" aria-pressed="true">Data Centre</button>
           <button type="button" data-lane="noc" aria-pressed="false">NOC</button>
         </div>
       </div>
@@ -820,7 +820,7 @@ footer .updated{color:var(--ink3)}
   <div class="wrap proof-grid">
     <div class="stat"><b><span data-count="4" data-prefix="~">~4</span> yrs</b><span>in DevOps, 2021 to 2024, including a 10-month internship</span></div>
     <div class="stat"><b>24x7</b><span>shifts on site at an AWS data centre in Dublin today with ICTS</span></div>
-    <div class="stat"><b>2h to 15m</b><span>typical release time after rebuilding Jenkins pipelines</span></div>
+    <div class="stat"><b>Over 2 hours to about 15 minutes</b><span>typical release time after rebuilding Jenkins pipelines</span></div>
     <div class="stat"><b>20 to 100</b><span>AWS servers covered on the on-call rota</span></div>
     <div class="stat"><b><span data-count="18">18</span></b><span>public projects, 17 with CI checks, plus SQL/Power BI and n8n evidence</span></div>
   </div>
@@ -872,7 +872,7 @@ footer .updated{color:var(--ink3)}
           <p>TCP/IP, subnetting, VLANs, DHCP, NAT, DNS and TLS, practised in my own labs and earlier in college. BGP and OSPF so far in college labs and home networks, and I'm studying for CCNA (target: early 2027) and JNCIA now. Not passed yet.</p>
           <ul>
             <li>13 broken-on-purpose faults diagnosed with tcpdump, tshark, ss and dig, including packet loss and DROP vs REJECT.</li>
-            <li>An on-premise site connected to AWS through a Site-to-Site VPN, Transit Gateway and VPC peering.</li>
+            <li>An on-premise site design in Terraform for Site-to-Site VPN, Transit Gateway and VPC peering, tested, not deployed.</li>
             <li>WireGuard site-to-site tunnels and Nginx load balancing with TLS.</li>
           </ul>
         </article>
@@ -940,7 +940,7 @@ footer .updated{color:var(--ink3)}
         <time>Jun 2025 – now</time><span class="dot" aria-hidden="true"></span>
         <div class="body">
           <h3>IT System Security Administrator</h3>
-          <p class="org">ICTS UK &amp; Ireland · on site at an AWS data centre, Dublin</p>
+          <p class="org">ICTS UK &amp; Ireland (contract) · on site at an AWS data centre, Dublin</p>
           <ul>
             <li>24x7 rotating day and night shifts at a live hyperscale site.</li>
             <li>Audit tickets, monitor alarms and cameras on every shift, respond to and secure alarms, and manage access.</li>
@@ -959,7 +959,7 @@ footer .updated{color:var(--ink3)}
           <h3>DevOps Engineer</h3>
           <p class="org">Blockstars Pvt. Ltd. · remote, India · Jan 2022 to 20 Dec 2024</p>
           <div class="role-proof" aria-label="Blockstars proof points">
-            <div><b>2h to 15m</b><span>typical release time</span></div>
+            <div><b>Over 2 hours to about 15 minutes</b><span>typical release time</span></div>
             <div><b>6 to 15</b><span>client web and mobile apps</span></div>
             <div><b>20 to 100</b><span>AWS servers on call</span></div>
             <div><b>Jan 2022 to Dec 2024</b><span>DevOps Engineer</span></div>
@@ -1050,10 +1050,10 @@ footer .updated{color:var(--ink3)}
         <div>
           <p class="k">On-premise · hybrid cloud</p>
           <h3 id="project-hybrid-lab">Hybrid On-Premise Data Centre Lab</h3>
-          <p>A private data centre in Docker Compose: MySQL master-master with a read replica, replication alerting from Rundeck, ELK monitoring (project), OpenLDAP logins, Nginx load balancing with TLS over ACME and a WireGuard site-to-site VPN, joined to AWS through a Site-to-Site VPN and Transit Gateway. CI boots it and runs 40+ end-to-end checks.</p>
+          <p>A private data centre in Docker Compose: MySQL master-master with a read replica, replication alerting from Rundeck, ELK monitoring (project), OpenLDAP logins, Nginx load balancing with TLS over ACME and a WireGuard site-to-site VPN, designed in Terraform for Site-to-Site VPN and Transit Gateway, tested, not deployed. CI boots it and runs 40+ end-to-end checks.</p>
           <a class="go" href="https://github.com/eswarsurya/devops-portfolio/tree/main/projects/onprem-platform-lab" target="_blank" rel="noopener">Data centre and checks ↗</a>
         </div>
-        <div class="proves"><dl class="proof-list"><div><dt>Problem</dt><dd>On-premise services and cloud networks fail at the joins: replication, tunnels, logins and load balancing.</dd></div><div><dt>What I built</dt><dd>A Docker Compose data centre lab joined to AWS by Site-to-Site VPN and Transit Gateway.</dd></div><div><dt>Evidence</dt><dd>CI boots the lab and runs 40+ end-to-end checks.</dd></div><div><dt>Result</dt><dd>Hybrid operations practised end to end, with ELK kept as project evidence only.</dd></div></dl><div class="tags"><span class="tag">MySQL</span><span class="tag">WireGuard</span><span class="tag">AWS VPN</span><span class="tag">ELK (project)</span></div></div>
+        <div class="proves"><dl class="proof-list"><div><dt>Problem</dt><dd>On-premise services and cloud networks fail at the joins: replication, tunnels, logins and load balancing.</dd></div><div><dt>What I built</dt><dd>A Docker Compose data centre lab designed in Terraform for Site-to-Site VPN and Transit Gateway, tested, not deployed.</dd></div><div><dt>Evidence</dt><dd>CI boots the lab and runs 40+ end-to-end checks.</dd></div><div><dt>Result</dt><dd>Hybrid operations practised end to end, with ELK kept as project evidence only.</dd></div></dl><div class="tags"><span class="tag">MySQL</span><span class="tag">WireGuard</span><span class="tag">AWS VPN</span><span class="tag">ELK (project)</span></div></div>
       </article>
 <article class="case" data-t="devops" style="--c:var(--l3)">
         <div>
@@ -1641,7 +1641,7 @@ safety findings, 5 to 10 tools in and out per day, deliveries, parts checks, RMA
 <span class="k">2021</span>             DevOps Engineer Intern · Signovate Technologies, Bengaluru`,
     projects: () => [
       ['Linux & Network Troubleshooting Lab', 'linux-troubleshooting-lab', '13 real faults broken and fixed in CI'],
-      ['Hybrid On-Premise Data Centre Lab', 'onprem-platform-lab', 'private DC joined to AWS over VPN, 40+ checks'],
+      ['Hybrid On-Premise Data Centre Lab', 'onprem-platform-lab', 'private DC designed in Terraform, tested, not deployed, 40+ checks'],
       ['AIOps Triage Agent', 'aiops-triage-agent', 'AI triage with read-only tools and human approval'],
       ['Jenkins Pipeline with Automatic Rollback', 'jenkins-pipeline', 'bad releases never reach production'],
       ['Go Replicated Key-Value Store', 'go-replicated-kv', 'quorum, SLOs, game day and postmortem'],
@@ -1772,7 +1772,7 @@ or a CV: ${L('cv/Eswar_Danaboina_CV_Data_Centre.pdf', 'data centre')} · ${L('cv
   };
   const laneButtons = [...document.querySelectorAll('[data-lane]')];
   function setLane(name, updateUrl) {
-    const lane = lanes[name] ? name : 'devops';
+    const lane = lanes[name] ? name : 'datacentre';
     const data = lanes[lane];
     laneButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lane === lane)));
     const cvLane = lane === 'devops' ? 'devops' : 'datacentre';
@@ -1799,7 +1799,7 @@ or a CV: ${L('cv/Eswar_Danaboina_CV_Data_Centre.pdf', 'data centre')} · ${L('cv
   }
   laneButtons.forEach(b => b.addEventListener('click', () => setLane(b.dataset.lane, true)));
   document.querySelectorAll('[data-cv-lane]').forEach(a => a.addEventListener('click', () => setLane(a.dataset.cvLane, true))); // switch lane + active state, download/open still proceeds
-  setLane(new URLSearchParams(location.search).get('lane') || 'devops', false);
+  setLane(new URLSearchParams(location.search).get('lane') || 'datacentre', false);
 
   // Phase 2 skills evidence matrix
   const skillEvidence = [
